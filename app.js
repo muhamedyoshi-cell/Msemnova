@@ -9,8 +9,8 @@ Macchiato|Macchiato|ماكياتو|28|27
 Cappuccino|Cappuccino|كابتشينو|32|28
 Latte|Latte|لاتيه|34|29
 Café au Lait|Coffee with milk|قهوة بالحليب|26|30
-Mocha|Mocha|موكا|38|30
-Viennois|Viennese coffee|قهوة فيينا|36|30
+Mocha|Mocha|موكا|38|64
+Viennois|Viennese coffee|قهوة فيينا|36|65
 Caramel / Toffee|Caramel / toffee|كراميل|38|31
 Affogato|Affogato|أفوغاتو|40|32
 Thé à la Menthe|Mint tea|شاي بالنعناع|24|33
@@ -91,6 +91,7 @@ function renderItems() {
   const count = new Intl.NumberFormat(locale).format(items.length);
   $('resultCount').textContent = count + ' ' + productLabels[locale][items.length === 1 ? 0 : 1];
   $('search').setAttribute('aria-label', tr('search'));
+  $('findToggle').setAttribute('aria-label', tr('search'));
   $('search').form.querySelector('button').setAttribute('aria-label', tr('search'));
   $('sort').setAttribute('aria-label', tr('default'));
   $('items').innerHTML = items.map(item => {
@@ -230,3 +231,28 @@ topButton.addEventListener('click', () => {
 });
 labelTopButton();
 requestScrollUpdate();
+
+function setSearchOpen(open) {
+  $('findToggle').setAttribute('aria-expanded', String(open));
+  $('find').hidden = !open;
+  if (open) $('search').focus();
+}
+if (!$('menu').hidden) {
+  $('tabs').before($('find'));
+} else {
+  setupSearchPopover();
+}
+
+function setupSearchPopover() {
+  setSearchOpen(false);
+  $('findToggle').addEventListener('click', () => setSearchOpen($('find').hidden));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#find, #findToggle')) setSearchOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('find').hidden) {
+      setSearchOpen(false);
+      $('findToggle').focus();
+    }
+  });
+}
